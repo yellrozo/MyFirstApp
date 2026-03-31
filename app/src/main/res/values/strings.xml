@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">MyFirstApp</string>
+    <string name="student_info" translatable="false">Студент: Шугаев Группа: 3.2ИСИП-3</string>
+</resources>
