@@ -1,13 +1,28 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DroidQuest</string>
-    <string name="question_text">Android OS is based on Linux kernel</string>
-    <string name="question_2">Android is developed by Microsoft</string>
-    <string name="question_3">First version of Android was released in 2008</string>
-    <string name="question_4">Android apps are written in Java/Kotlin</string>
-    <string name="question_5">Android uses FAT32 file system</string>
-    <string name="true_button">Yes</string>
-    <string name="false_button">No</string>
-    <string name="correct_toast">Correct!</string>
-    <string name="incorrect_toast">Incorrect!</string>
+
+    <string name="question_text">Android is an operating system for mobile devices</string>
+    <string name="question_2">Android was first released in 2010</string>
+    <string name="question_3">Android is based on the Linux kernel</string>
+    <string name="question_4">Google develops Android</string>
+    <string name="question_5">Android apps can be downloaded only from Google Play</string>
+
+    <string name="question_6">Android was created by Google</string>
+    <string name="question_7">The first version of Android was called Alpha</string>
+    <string name="question_8">Android uses Dalvik virtual machine</string>
+    <string name="question_9">The latest version of Android is called Android 15</string>
+    <string name="question_10">Android apps can only be written in Java</string>
+
+    <string name="question_11">Android is based on the Linux operating system</string>
+    <string name="question_12">Material Design was created by Apple</string>
+    <string name="question_13">Android 10 stopped using dessert names</string>
+    <string name="question_14">Kotlin is not officially supported by Google for Android development</string>
+    <string name="question_15">Jetpack Compose is a modern UI toolkit for Android</string>
+
+    <string name="true_button">Да</string>
+    <string name="false_button">Нет</string>
+    <string name="correct_toast">Правильно!</string>
+    <string name="incorrect_toast">Неправильно!</string>
+    <string name="prev_button_description">Предыдущий вопрос</string>
+    <string name="next_button_description">Следующий вопрос</string>
 </resources>
