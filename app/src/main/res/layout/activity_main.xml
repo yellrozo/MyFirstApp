@@ -48,21 +48,42 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/true_button"
+        <!-- Блок с кнопками "Да" и "Нет" -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/true_button"
-            android:textSize="18sp"
-            android:layout_margin="8dp"/>
+            android:orientation="horizontal">
 
+            <Button
+                android:id="@+id/true_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/true_button"
+                android:textSize="18sp"
+                android:layout_margin="8dp"/>
+
+            <Button
+                android:id="@+id/false_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/false_button"
+                android:textSize="18sp"
+                android:layout_margin="8dp"/>
+
+
+
+        </LinearLayout>
+
+        <!-- Новая кнопка "Обмануть!" -->
         <Button
-            android:id="@+id/false_button"
+            android:id="@+id/deceit_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/false_button"
+            android:text="@string/deceit_button"
             android:textSize="18sp"
-            android:layout_margin="8dp"/>
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@android:color/holo_red_light"/>
+
     </LinearLayout>
 
 </LinearLayout>
