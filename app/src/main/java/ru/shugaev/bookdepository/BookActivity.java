@@ -10,7 +10,7 @@ public class BookActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_book);
+        setContentView(R.layout.activity_fragment);
 
         // Получаем менеджер фрагментов
         FragmentManager fragmentManager = getSupportFragmentManager();
@@ -20,10 +20,14 @@ public class BookActivity extends AppCompatActivity {
 
         // Если фрагмент еще не добавлен, создаем новый и добавляем
         if (fragment == null) {
-            fragment = new BookFragment();
+            fragment = createFragment();
             fragmentManager.beginTransaction()
                     .add(R.id.fragment_container, fragment)
                     .commit();
         }
+    }
+
+    protected Fragment createFragment() {
+        return new BookFragment();
     }
 }
