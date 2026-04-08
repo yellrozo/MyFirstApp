@@ -1,24 +1,32 @@
 package ru.shugaev.bookdepository;
 
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import java.util.UUID;
+
 public class BookActivity extends AppCompatActivity {
+
+    private static final String EXTRA_BOOK_ID = "ru.shugaev.bookdepository.book_id";
+
+    public static Intent newIntent(Context packageContext, UUID bookId) {
+        Intent intent = new Intent(packageContext, BookActivity.class);
+        intent.putExtra(EXTRA_BOOK_ID, bookId);
+        return intent;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_fragment);
 
-        // Получаем менеджер фрагментов
         FragmentManager fragmentManager = getSupportFragmentManager();
-
-        // Ищем фрагмент по контейнеру
         Fragment fragment = fragmentManager.findFragmentById(R.id.fragment_container);
 
-        // Если фрагмент еще не добавлен, создаем новый и добавляем
         if (fragment == null) {
             fragment = createFragment();
             fragmentManager.beginTransaction()
@@ -28,6 +36,7 @@ public class BookActivity extends AppCompatActivity {
     }
 
     protected Fragment createFragment() {
-        return new BookFragment();
+        UUID bookId = (UUID) getIntent().getSerializableExtra(EXTRA_BOOK_ID);
+        return BookFragment.newInstance(bookId);
     }
 }
