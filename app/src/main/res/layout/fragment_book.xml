@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -27,22 +26,22 @@
         android:layout_height="wrap_content"
         android:text="Дата добавления:"
         android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
-        android:layout_marginTop="8dp"/>
+        android:textColor="@android:color/darker_gray"/>
 
-    <TextView
-        android:id="@+id/book_date"
+    <!-- ДЕНЬ 11 ШАГ 8: Заменяем TextView на Button для выбора даты -->
+    <Button
+        android:id="@+id/book_date_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="16sp"
         android:layout_marginBottom="16dp"
-        tools:text="01.01.2024"/>
+        android:textSize="16sp"
+        android:textAlignment="textStart"/>
 
     <CheckBox
         android:id="@+id/book_readed"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Прочитана"
+        android:text="@string/book_readed_label"
         android:textSize="16sp"/>
 
 </LinearLayout>

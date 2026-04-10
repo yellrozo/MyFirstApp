@@ -1,5 +1,7 @@
 package ru.shugaev.bookdepository;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -7,24 +9,30 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;      // ДЕНЬ 11: добавлен импорт Button
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 import java.util.UUID;
 
 public class BookFragment extends Fragment {
-
-    private static final String ARG_BOOK_ID = "book_id";
     private static final String TAG = "BookFragment";
+    private static final String ARG_BOOK_ID = "book_id";
+
+    // ДЕНЬ 11 ШАГ 8: Константы для диалога выбора даты
+    private static final String DIALOG_DATE = "DialogDate";
+    private static final int REQUEST_DATE = 0;
 
     private Book mBook;
     private EditText mTitleField;
+    private Button mDateButton;      // ДЕНЬ 11 ШАГ 8: кнопка для отображения даты
     private CheckBox mReadedCheckBox;
 
     public static BookFragment newInstance(UUID bookId) {
@@ -38,15 +46,20 @@ public class BookFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Получаем ID книги из аргументов
+        Log.d(TAG, "onCreate() вызван");
+
         UUID bookId = (UUID) getArguments().getSerializable(ARG_BOOK_ID);
         mBook = BookLab.get(getActivity()).getBook(bookId);
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        Log.d(TAG, "onCreateView() вызван");
+
         View v = inflater.inflate(R.layout.fragment_book, container, false);
 
+        // Поле для названия книги
         mTitleField = v.findViewById(R.id.book_title);
         mTitleField.setText(mBook.getTitle());
         mTitleField.addTextChangedListener(new TextWatcher() {
@@ -56,19 +69,28 @@ public class BookFragment extends Fragment {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 mBook.setTitle(s.toString());
+                Log.d(TAG, "Название книги: " + mBook.getTitle());
             }
 
             @Override
             public void afterTextChanged(Editable s) {}
         });
 
-        // Вывод даты (если есть поле)
-        TextView dateTextView = v.findViewById(R.id.book_date);
-        if (dateTextView != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
-            dateTextView.setText(sdf.format(mBook.getDate()));
-        }
+        // ДЕНЬ 11 ШАГ 8: Кнопка для выбора даты
+        mDateButton = v.findViewById(R.id.book_date_button);
+        updateDate(); // ДЕНЬ 11 ШАГ 13: Устанавливаем текущую дату на кнопку
 
+        mDateButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FragmentManager manager = getFragmentManager();
+                DatePickerFragment dialog = DatePickerFragment.newInstance(mBook.getDate());
+                dialog.setTargetFragment(BookFragment.this, REQUEST_DATE);
+                dialog.show(manager, DIALOG_DATE);
+            }
+        });
+
+        // Чекбокс "Прочитана"
         mReadedCheckBox = v.findViewById(R.id.book_readed);
         mReadedCheckBox.setChecked(mBook.isReaded());
         mReadedCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -81,6 +103,27 @@ public class BookFragment extends Fragment {
         return v;
     }
 
+    // ДЕНЬ 11 ШАГ 13: Метод для обновления текста на кнопке даты
+    private void updateDate() {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+        mDateButton.setText(sdf.format(mBook.getDate()));
+    }
+
+    // ДЕНЬ 11 ШАГ 12: Обработка результата из DatePickerFragment
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != Activity.RESULT_OK) {
+            return;
+        }
+        if (requestCode == REQUEST_DATE) {
+            Date date = (Date) data.getSerializableExtra(DatePickerFragment.EXTRA_DATE);
+            mBook.setDate(date);
+            updateDate();
+        }
+    }
+
+    // Методы жизненного цикла для логирования
     @Override
     public void onStart() {
         super.onStart();

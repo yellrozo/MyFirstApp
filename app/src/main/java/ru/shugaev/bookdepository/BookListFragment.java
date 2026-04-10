@@ -21,32 +21,40 @@ public class BookListFragment extends Fragment {
     private BookAdapter mAdapter;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_book_list, container, false);
+
         mBookRecyclerView = view.findViewById(R.id.book_recycler_view);
         mBookRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+
         updateUI();
+
         return view;
     }
 
-    private void updateUI() {
-        BookLab bookLab = BookLab.get(getActivity());
-        List<Book> books = bookLab.getBooks();
-        if (mAdapter == null) {
-            mAdapter = new BookAdapter(books);
-            mBookRecyclerView.setAdapter(mAdapter);
-        } else {
-            mAdapter.notifyDataSetChanged();
-        }
-    }
-
+    // ДЕНЬ 9: Перезагрузка списка при возврате из детального просмотра
+    // ДЕНЬ 11: Обновление списка после изменения даты в диалоге
     @Override
     public void onResume() {
         super.onResume();
         updateUI();
     }
 
-    // ViewHolder
+    private void updateUI() {
+        BookLab bookLab = BookLab.get(getActivity());
+        List<Book> books = bookLab.getBooks();
+
+        if (mAdapter == null) {
+            mAdapter = new BookAdapter(books);
+            mBookRecyclerView.setAdapter(mAdapter);
+        } else {
+            mAdapter.setBooks(books);
+            mAdapter.notifyDataSetChanged();
+        }
+    }
+
+    // Внутренний класс ViewHolder
     private class BookHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private Book mBook;
         private TextView mTitleTextView;
@@ -56,19 +64,25 @@ public class BookListFragment extends Fragment {
         public BookHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_book, parent, false));
             itemView.setOnClickListener(this);
+
             mTitleTextView = itemView.findViewById(R.id.list_item_book_title_text_view);
             mDateTextView = itemView.findViewById(R.id.list_item_book_date_text_view);
+            // ИСПРАВЛЕНО: правильный ID чекбокса
             mReadedCheckBox = itemView.findViewById(R.id.list_item_book_reader_check_box);
         }
 
         public void bind(Book book) {
             mBook = book;
             mTitleTextView.setText(mBook.getTitle());
+
             SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
             mDateTextView.setText(sdf.format(mBook.getDate()));
+
             mReadedCheckBox.setChecked(mBook.isReaded());
         }
 
+        // ДЕНЬ 9: Обработка нажатия на элемент списка
+        // ДЕНЬ 10: Запуск BookPagerActivity вместо BookActivity
         @Override
         public void onClick(View v) {
             Intent intent = BookPagerActivity.newIntent(getActivity(), mBook.getId());
@@ -76,11 +90,15 @@ public class BookListFragment extends Fragment {
         }
     }
 
-    // Adapter
+    // Внутренний класс Adapter
     private class BookAdapter extends RecyclerView.Adapter<BookHolder> {
         private List<Book> mBooks;
 
         public BookAdapter(List<Book> books) {
+            mBooks = books;
+        }
+
+        public void setBooks(List<Book> books) {
             mBooks = books;
         }
 
