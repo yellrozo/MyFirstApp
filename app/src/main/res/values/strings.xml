@@ -2,7 +2,13 @@
     <string name="app_name">BookDepository</string>
     <string name="book_title_hint">Введите название книги</string>
     <string name="book_readed_label">Прочитана</string>
-
-    <!-- ДЕНЬ 11 ШАГ 1: Добавлена строка для заголовка диалога даты -->
     <string name="date_picker_title">Дата начала прочтения</string>
+
+    <string name="new_book">Новая книга</string>
+    <string name="show_subtitle">Показать подзаголовок</string>
+    <string name="hide_subtitle">Скрыть подзаголовок</string>
+    <string name="subtitle_format">%1$d книг</string>
+
+    <!-- САМОСТОЯТЕЛЬНОЕ ЗАДАНИЕ 1: Строка для удаления -->
+    <string name="delete_book">Удалить книгу</string>
 </resources>

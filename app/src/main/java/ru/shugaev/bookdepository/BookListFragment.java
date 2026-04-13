@@ -3,11 +3,15 @@ package ru.shugaev.bookdepository;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,6 +23,13 @@ import java.util.Locale;
 public class BookListFragment extends Fragment {
     private RecyclerView mBookRecyclerView;
     private BookAdapter mAdapter;
+    private boolean mSubtitleVisible = false;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setHasOptionsMenu(true);
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -33,8 +44,6 @@ public class BookListFragment extends Fragment {
         return view;
     }
 
-    // ДЕНЬ 9: Перезагрузка списка при возврате из детального просмотра
-    // ДЕНЬ 11: Обновление списка после изменения даты в диалоге
     @Override
     public void onResume() {
         super.onResume();
@@ -52,6 +61,59 @@ public class BookListFragment extends Fragment {
             mAdapter.setBooks(books);
             mAdapter.notifyDataSetChanged();
         }
+
+        updateSubtitle();
+    }
+
+    private void updateSubtitle() {
+        BookLab bookLab = BookLab.get(getActivity());
+        int bookCount = bookLab.getBooks().size();
+        String subtitle = getString(R.string.subtitle_format, bookCount);
+
+        if (!mSubtitleVisible) {
+            subtitle = null;
+        }
+
+        AppCompatActivity activity = (AppCompatActivity) getActivity();
+        if (activity.getSupportActionBar() != null) {
+            activity.getSupportActionBar().setSubtitle(subtitle);
+        }
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.fragment_book_list, menu);
+
+        MenuItem subtitleItem = menu.findItem(R.id.menu_item_show_subtitle);
+        if (subtitleItem != null) {
+            if (mSubtitleVisible) {
+                subtitleItem.setTitle(R.string.hide_subtitle);
+            } else {
+                subtitleItem.setTitle(R.string.show_subtitle);
+            }
+        }
+    }
+
+    // ИСПРАВЛЕНО: заменен switch на if-else
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int itemId = item.getItemId();
+
+        if (itemId == R.id.menu_item_new_book) {
+            Book book = new Book();
+            BookLab.get(getActivity()).addBook(book);
+            Intent intent = BookPagerActivity.newIntent(getActivity(), book.getId());
+            startActivity(intent);
+            return true;
+        } else if (itemId == R.id.menu_item_show_subtitle) {
+            mSubtitleVisible = !mSubtitleVisible;
+            getActivity().invalidateOptionsMenu();
+            updateSubtitle();
+            return true;
+        } else {
+            return super.onOptionsItemSelected(item);
+        }
     }
 
     // Внутренний класс ViewHolder
@@ -67,8 +129,7 @@ public class BookListFragment extends Fragment {
 
             mTitleTextView = itemView.findViewById(R.id.list_item_book_title_text_view);
             mDateTextView = itemView.findViewById(R.id.list_item_book_date_text_view);
-            // ИСПРАВЛЕНО: правильный ID чекбокса
-            mReadedCheckBox = itemView.findViewById(R.id.list_item_book_reader_check_box);
+            mReadedCheckBox = itemView.findViewById(R.id.list_item_book_readed_check_box);
         }
 
         public void bind(Book book) {
@@ -81,8 +142,6 @@ public class BookListFragment extends Fragment {
             mReadedCheckBox.setChecked(mBook.isReaded());
         }
 
-        // ДЕНЬ 9: Обработка нажатия на элемент списка
-        // ДЕНЬ 10: Запуск BookPagerActivity вместо BookActivity
         @Override
         public void onClick(View v) {
             Intent intent = BookPagerActivity.newIntent(getActivity(), mBook.getId());

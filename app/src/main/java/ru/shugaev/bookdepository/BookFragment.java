@@ -7,13 +7,17 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;      // ДЕНЬ 11: добавлен импорт Button
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -25,14 +29,12 @@ import java.util.UUID;
 public class BookFragment extends Fragment {
     private static final String TAG = "BookFragment";
     private static final String ARG_BOOK_ID = "book_id";
-
-    // ДЕНЬ 11 ШАГ 8: Константы для диалога выбора даты
     private static final String DIALOG_DATE = "DialogDate";
     private static final int REQUEST_DATE = 0;
 
     private Book mBook;
     private EditText mTitleField;
-    private Button mDateButton;      // ДЕНЬ 11 ШАГ 8: кнопка для отображения даты
+    private Button mDateButton;
     private CheckBox mReadedCheckBox;
 
     public static BookFragment newInstance(UUID bookId) {
@@ -48,6 +50,8 @@ public class BookFragment extends Fragment {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate() вызван");
 
+        setHasOptionsMenu(true);
+
         UUID bookId = (UUID) getArguments().getSerializable(ARG_BOOK_ID);
         mBook = BookLab.get(getActivity()).getBook(bookId);
     }
@@ -59,7 +63,6 @@ public class BookFragment extends Fragment {
 
         View v = inflater.inflate(R.layout.fragment_book, container, false);
 
-        // Поле для названия книги
         mTitleField = v.findViewById(R.id.book_title);
         mTitleField.setText(mBook.getTitle());
         mTitleField.addTextChangedListener(new TextWatcher() {
@@ -76,9 +79,8 @@ public class BookFragment extends Fragment {
             public void afterTextChanged(Editable s) {}
         });
 
-        // ДЕНЬ 11 ШАГ 8: Кнопка для выбора даты
         mDateButton = v.findViewById(R.id.book_date_button);
-        updateDate(); // ДЕНЬ 11 ШАГ 13: Устанавливаем текущую дату на кнопку
+        updateDate();
 
         mDateButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -90,7 +92,6 @@ public class BookFragment extends Fragment {
             }
         });
 
-        // Чекбокс "Прочитана"
         mReadedCheckBox = v.findViewById(R.id.book_readed);
         mReadedCheckBox.setChecked(mBook.isReaded());
         mReadedCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -103,13 +104,29 @@ public class BookFragment extends Fragment {
         return v;
     }
 
-    // ДЕНЬ 11 ШАГ 13: Метод для обновления текста на кнопке даты
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+        inflater.inflate(R.menu.fragment_book, menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.menu_item_delete_book) {
+            // Удаляем книгу из BookLab
+            BookLab.get(getActivity()).deleteBook(mBook);
+            // Закрываем текущую активность
+            getActivity().finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
     private void updateDate() {
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
         mDateButton.setText(sdf.format(mBook.getDate()));
     }
 
-    // ДЕНЬ 11 ШАГ 12: Обработка результата из DatePickerFragment
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -123,7 +140,6 @@ public class BookFragment extends Fragment {
         }
     }
 
-    // Методы жизненного цикла для логирования
     @Override
     public void onStart() {
         super.onStart();
