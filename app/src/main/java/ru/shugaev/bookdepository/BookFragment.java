@@ -50,7 +50,7 @@ public class BookFragment extends Fragment {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate() вызван");
 
-        setHasOptionsMenu(true);
+        setHasOptionsMenu(true);  // ← Разрешаем фрагменту иметь меню
 
         UUID bookId = (UUID) getArguments().getSerializable(ARG_BOOK_ID);
         mBook = BookLab.get(getActivity()).getBook(bookId);
@@ -107,15 +107,15 @@ public class BookFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.fragment_book, menu);
+        inflater.inflate(R.menu.fragment_book, menu);  // ← Загружаем меню из XML
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_item_delete_book) {
-            // Удаляем книгу из BookLab
+            // Удаляем книгу из базы данных
             BookLab.get(getActivity()).deleteBook(mBook);
-            // Закрываем текущую активность
+            // Закрываем текущую активность (возврат к списку)
             getActivity().finish();
             return true;
         }
@@ -156,6 +156,7 @@ public class BookFragment extends Fragment {
     public void onPause() {
         super.onPause();
         Log.d(TAG, "onPause() вызван");
+        BookLab.get(getActivity()).updateBook(mBook);
     }
 
     @Override

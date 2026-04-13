@@ -14,6 +14,12 @@ public class Book {
         mDate = new Date(); // текущая дата
     }
 
+    public Book(UUID id) {
+        mId = id;
+        mDate = new Date();
+        mTitle = "";
+    }
+
     public UUID getId() {
         return mId;
     }

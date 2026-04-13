@@ -59,7 +59,7 @@ public class BookListFragment extends Fragment {
             mBookRecyclerView.setAdapter(mAdapter);
         } else {
             mAdapter.setBooks(books);
-            mAdapter.notifyDataSetChanged();
+            // notifyDataSetChanged() теперь вызывается внутри setBooks()
         }
 
         updateSubtitle();
@@ -95,7 +95,6 @@ public class BookListFragment extends Fragment {
         }
     }
 
-    // ИСПРАВЛЕНО: заменен switch на if-else
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
@@ -149,7 +148,6 @@ public class BookListFragment extends Fragment {
         }
     }
 
-    // Внутренний класс Adapter
     private class BookAdapter extends RecyclerView.Adapter<BookHolder> {
         private List<Book> mBooks;
 
@@ -159,6 +157,7 @@ public class BookListFragment extends Fragment {
 
         public void setBooks(List<Book> books) {
             mBooks = books;
+            notifyDataSetChanged();
         }
 
         @Override
