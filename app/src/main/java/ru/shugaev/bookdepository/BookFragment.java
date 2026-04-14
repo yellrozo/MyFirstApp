@@ -2,6 +2,9 @@ package ru.shugaev.bookdepository;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -16,13 +19,16 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import android.text.format.DateFormat;
+import java.util.Date;
+import java.util.List;
+
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -36,6 +42,8 @@ public class BookFragment extends Fragment {
     private EditText mTitleField;
     private Button mDateButton;
     private CheckBox mReadedCheckBox;
+    private Button mReportButton;
+    private Button mOpenBrowserButton;
 
     public static BookFragment newInstance(UUID bookId) {
         Bundle args = new Bundle();
@@ -50,10 +58,26 @@ public class BookFragment extends Fragment {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate() вызван");
 
-        setHasOptionsMenu(true);  // ← Разрешаем фрагменту иметь меню
+        setHasOptionsMenu(true);
 
         UUID bookId = (UUID) getArguments().getSerializable(ARG_BOOK_ID);
         mBook = BookLab.get(getActivity()).getBook(bookId);
+    }
+
+    private String getBookReport() {
+        String readedString;
+        if (mBook.isReaded()) {
+            readedString = getString(R.string.book_report_readed);
+        } else {
+            readedString = getString(R.string.book_report_unreaded);
+        }
+        String dateString = DateFormat.getDateFormat(getActivity()).format(mBook.getDate());
+
+        String report = getString(R.string.book_report,
+                mBook.getTitle(),
+                dateString,
+                readedString);
+        return report;
     }
 
     @Override
@@ -79,7 +103,7 @@ public class BookFragment extends Fragment {
             public void afterTextChanged(Editable s) {}
         });
 
-        mDateButton = v.findViewById(R.id.book_date_button);
+        mDateButton = v.findViewById(R.id.book_date);
         updateDate();
 
         mDateButton.setOnClickListener(new View.OnClickListener() {
@@ -92,12 +116,74 @@ public class BookFragment extends Fragment {
             }
         });
 
-        mReadedCheckBox = v.findViewById(R.id.book_readed);
+        mReadedCheckBox = v.findViewById(R.id.book_reader);
         mReadedCheckBox.setChecked(mBook.isReaded());
         mReadedCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 mBook.setReaded(isChecked);
+            }
+        });
+
+        mReportButton = v.findViewById(R.id.book_report);
+        mReportButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.putExtra(Intent.EXTRA_TEXT, getBookReport());
+                intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.book_report_subject));
+
+                PackageManager packageManager = getActivity().getPackageManager();
+                if (intent.resolveActivity(packageManager) != null) {
+                    Intent chooserIntent = Intent.createChooser(intent, getString(R.string.send_report));
+                    startActivity(chooserIntent);
+                } else {
+                    Toast.makeText(getActivity(),
+                            "Нет приложений для отправки сообщений",
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        // Кнопка "Открыть книгу в браузере" с улучшенной проверкой через queryIntentActivities
+        mOpenBrowserButton = v.findViewById(R.id.book_open_browser);
+        mOpenBrowserButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String bookTitle = mBook.getTitle();
+
+                // Проверяем, что название не пустое
+                if (bookTitle == null || bookTitle.trim().isEmpty()) {
+                    Toast.makeText(getActivity(),
+                            "Сначала введите название книги",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                // Кодируем название книги для безопасной вставки в URL
+                String encodedTitle = Uri.encode(bookTitle);
+
+                // Формируем поисковый URL
+                String searchUrl = "https://www.google.com/search?q=" + encodedTitle;
+                Uri webPage = Uri.parse(searchUrl);
+
+                // Создаём неявный интент с действием ACTION_VIEW
+                Intent intent = new Intent(Intent.ACTION_VIEW, webPage);
+
+                // Улучшенная проверка: используем queryIntentActivities вместо resolveActivity
+                PackageManager packageManager = getActivity().getPackageManager();
+                List<ResolveInfo> activities = packageManager.queryIntentActivities(intent, 0);
+
+                if (activities.size() > 0) {
+                    // Найдено хотя бы одно приложение, способное открыть ссылку
+                    startActivity(intent);
+                } else {
+                    // Нет ни одного приложения для открытия ссылки
+                    Toast.makeText(getActivity(),
+                            getString(R.string.no_browser_app),
+                            Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
@@ -107,15 +193,13 @@ public class BookFragment extends Fragment {
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.fragment_book, menu);  // ← Загружаем меню из XML
+        inflater.inflate(R.menu.fragment_book, menu);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_item_delete_book) {
-            // Удаляем книгу из базы данных
             BookLab.get(getActivity()).deleteBook(mBook);
-            // Закрываем текущую активность (возврат к списку)
             getActivity().finish();
             return true;
         }

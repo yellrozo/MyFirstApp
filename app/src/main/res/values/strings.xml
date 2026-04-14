@@ -9,6 +9,16 @@
     <string name="hide_subtitle">Скрыть подзаголовок</string>
     <string name="subtitle_format">%1$d книг</string>
 
-    <!-- САМОСТОЯТЕЛЬНОЕ ЗАДАНИЕ 1: Строка для удаления -->
     <string name="delete_book">Удалить книгу</string>
+    <string name="book_report_text">Отправить отчёт о прочтении</string>
+    <!-- Форматная строка для отчёта -->
+    <string name="book_report">%1$s\nКнига была запланирована к прочтению %2$s и %3$s</string>
+    <string name="book_report_readed">Книга прочитана</string>
+    <string name="book_report_unreaded">Книга не прочитана</string>
+    <!-- Тема письма и заголовок выбора -->
+    <string name="book_report_subject">BookDepository: отчёт о прочтении</string>
+    <string name="send_report">Отправить отчёт о прочтении через</string>
+
+    <string name="open_in_browser">Открыть книгу в браузере</string>
+    <string name="no_browser_app">Нет браузера для открытия ссылки</string>
 </resources>
