@@ -1,10 +1,12 @@
 package ru.shugaev.bookdepository;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.content.ContentValues;
+import android.os.Environment;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -30,13 +32,11 @@ public class BookLab {
         mDatabase = new BookBaseHelper(mContext).getWritableDatabase();
     }
 
-    // Добавление книги
     public void addBook(Book book) {
         ContentValues values = getContentValues(book);
         mDatabase.insert(BookTable.NAME, null, values);
     }
 
-    // Обновление книги
     public void updateBook(Book book) {
         String uuidString = book.getId().toString();
         ContentValues values = getContentValues(book);
@@ -45,16 +45,17 @@ public class BookLab {
                 new String[]{uuidString});
     }
 
-
     public void deleteBook(Book book) {
         String uuidString = book.getId().toString();
-        mDatabase.delete(BookTable.NAME, BookTable.Cols.UUID + " = ?", new String[]{uuidString});
+        mDatabase.delete(BookTable.NAME,
+                BookTable.Cols.UUID + " = ?",
+                new String[]{uuidString});
     }
 
-    // Получение списка всех книг
     public List<Book> getBooks() {
         List<Book> books = new ArrayList<>();
         BookCursorWrapper cursor = queryBooks(null, null);
+
         try {
             cursor.moveToFirst();
             while (!cursor.isAfterLast()) {
@@ -67,7 +68,6 @@ public class BookLab {
         return books;
     }
 
-    // Получение книги по ID
     public Book getBook(UUID id) {
         BookCursorWrapper cursor = queryBooks(
                 BookTable.Cols.UUID + " = ?",
@@ -84,21 +84,19 @@ public class BookLab {
         }
     }
 
-    // Выполнение запроса
     private BookCursorWrapper queryBooks(String whereClause, String[] whereArgs) {
         Cursor cursor = mDatabase.query(
                 BookTable.NAME,
-                null, // все столбцы
+                null,
                 whereClause,
                 whereArgs,
-                null, // groupBy
-                null, // having
-                null  // orderBy
+                null,
+                null,
+                null
         );
         return new BookCursorWrapper(cursor);
     }
 
-    // Преобразование Book в ContentValues
     private static ContentValues getContentValues(Book book) {
         ContentValues values = new ContentValues();
         values.put(BookTable.Cols.UUID, book.getId().toString());
@@ -106,5 +104,14 @@ public class BookLab {
         values.put(BookTable.Cols.DATE, book.getDate().getTime());
         values.put(BookTable.Cols.READED, book.isReaded() ? 1 : 0);
         return values;
+    }
+
+
+    public File getPhotoFile(Book book) {
+        File externalFilesDir = mContext.getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+        if (externalFilesDir == null) {
+            return null;
+        }
+        return new File(externalFilesDir, book.getPhotoFileName());
     }
 }

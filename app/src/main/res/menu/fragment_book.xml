@@ -4,8 +4,8 @@
 
     <item
         android:id="@+id/menu_item_delete_book"
-        android:title="Удалить"
         android:icon="@android:drawable/ic_menu_delete"
-        app:showAsAction="ifRoom" />
+        android:title="Удалить книгу"
+        app:showAsAction="always" />
 
 </menu>

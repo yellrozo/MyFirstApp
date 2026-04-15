@@ -10,8 +10,7 @@ public class Book {
     private boolean mReaded;
 
     public Book() {
-        mId = UUID.randomUUID();
-        mDate = new Date(); // текущая дата
+        this(UUID.randomUUID());
     }
 
     public Book(UUID id) {
@@ -46,5 +45,9 @@ public class Book {
 
     public void setReaded(boolean readed) {
         mReaded = readed;
+    }
+
+    public String getPhotoFileName() {
+        return "IMG_" + getId().toString() + ".jpg";
     }
 }

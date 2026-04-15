@@ -6,11 +6,12 @@
         android:id="@+id/menu_item_new_book"
         android:icon="@drawable/ic_menu_add"
         android:title="@string/new_book"
-        app:showAsAction="ifRoom|withText" />
+        android:iconTint="#FFFFFF"
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/menu_item_show_subtitle"
         android:title="@string/show_subtitle"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="never" />
 
 </menu>

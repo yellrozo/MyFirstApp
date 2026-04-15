@@ -3,20 +3,21 @@ package ru.shugaev.bookdepository;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;  // ДЕНЬ 12 ШАГ 2: импорт AppCompatActivity
+
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.viewpager.widget.ViewPager;
 import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.viewpager.widget.ViewPager;
 
 import java.util.List;
 import java.util.UUID;
 
-// ДЕНЬ 12 ШАГ 2: Изменен суперкласс с FragmentActivity на AppCompatActivity
 public class BookPagerActivity extends AppCompatActivity {
-    private static final String EXTRA_BOOK_ID = "ru.ваша_фамилия.bookdepository.book_id";
+
     private ViewPager mViewPager;
     private List<Book> mBooks;
+    private static final String EXTRA_BOOK_ID = "ru.shugaev.bookdepository.book_id";
 
     public static Intent newIntent(Context packageContext, UUID bookId) {
         Intent intent = new Intent(packageContext, BookPagerActivity.class);

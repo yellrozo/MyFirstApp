@@ -2,8 +2,10 @@ package ru.shugaev.bookdepository.database;
 
 import android.database.Cursor;
 import android.database.CursorWrapper;
+
 import java.util.Date;
 import java.util.UUID;
+
 import ru.shugaev.bookdepository.Book;
 import ru.shugaev.bookdepository.database.BookDbSchema.BookTable;
 
@@ -23,6 +25,7 @@ public class BookCursorWrapper extends CursorWrapper {
         book.setTitle(title);
         book.setDate(new Date(date));
         book.setReaded(isReaded != 0);
+
         return book;
     }
 }
